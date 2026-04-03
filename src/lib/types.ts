@@ -1,26 +1,31 @@
 export type FormatType = "guide" | "video" | "tip";
 export type Difficulty = "beginner" | "intermediate" | "advanced";
 
-export interface Author {
-  name: string;
-  avatar: string;
+export interface PostStep {
+  title: string;
+  content: string;
+}
+
+export interface PostBody {
+  steps: PostStep[];
+  videoUrl?: string;
 }
 
 export interface Post {
-  slug: string;
+  id: string;
   title: string;
   summary: string;
-  body: string; // Markdown
-  formatType: FormatType;
+  body: PostBody;
+  format_type: FormatType;
   difficulty: Difficulty;
-  domain: string; // category slug
-  aiTools: string[];
+  domain: string;
+  ai_tools: string[];
   tags: string[];
-  author: Author;
-  upvotes: number;
-  comments: number;
-  publishedAt: string;
-  coverImage?: string;
+  author_name: string;
+  upvote_count: number;
+  comment_count: number;
+  created_at: string;
+  has_voted?: boolean;
 }
 
 export interface Category {
@@ -28,5 +33,5 @@ export interface Category {
   slug: string;
   icon: string;
   description: string;
-  color: string; // Tailwind color class
+  color: string;
 }

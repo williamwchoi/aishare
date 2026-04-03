@@ -1,40 +1,52 @@
-import { notFound } from "next/navigation";
-import { Metadata } from "next";
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PostCard } from "@/components/posts/post-card";
-import { getPostsByCategory } from "@/lib/posts";
+import { Post } from "@/lib/types";
 import { categories, getCategoryBySlug } from "@/lib/categories";
+import { getVoterId } from "@/lib/voter";
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
-
-export async function generateStaticParams() {
-  return categories.map((cat) => ({ slug: cat.slug }));
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+export default function CategoryPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
   const category = getCategoryBySlug(slug);
-  if (!category) return {};
 
-  return {
-    title: `${category.name} AI Use Cases`,
-    description: category.description,
-  };
-}
+  const fetchPosts = useCallback(async () => {
+    setLoading(true);
+    const voterId = getVoterId();
+    const params = new URLSearchParams({ domain: slug, sort: "top" });
+    if (voterId) params.set("voter_id", voterId);
 
-export default async function CategoryPage({ params }: Props) {
-  const { slug } = await params;
-  const category = getCategoryBySlug(slug);
+    try {
+      const res = await fetch(`/api/posts?${params}`);
+      const data = await res.json();
+      setPosts(Array.isArray(data) ? data : []);
+    } catch {
+      setPosts([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [slug]);
+
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts]);
 
   if (!category) {
-    notFound();
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center">
+        <h1 className="text-2xl font-bold mb-2">Category not found</h1>
+        <Link href="/" className="text-primary hover:underline">
+          Back to feed
+        </Link>
+      </div>
+    );
   }
-
-  const categoryPosts = getPostsByCategory(slug);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
@@ -52,7 +64,6 @@ export default async function CategoryPage({ params }: Props) {
         <p className="text-muted-foreground">{category.description}</p>
       </div>
 
-      {/* Category nav */}
       <div className="flex flex-wrap gap-2 mb-8">
         {categories.map((cat) => (
           <Link key={cat.slug} href={`/category/${cat.slug}`}>
@@ -66,20 +77,28 @@ export default async function CategoryPage({ params }: Props) {
         ))}
       </div>
 
-      {/* Posts */}
-      {categoryPosts.length === 0 ? (
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-32 rounded-lg border bg-muted/50 animate-pulse"
+            />
+          ))}
+        </div>
+      ) : posts.length === 0 ? (
         <div className="text-center py-16">
           <p className="text-muted-foreground text-lg mb-2">
             No use cases in this category yet.
           </p>
           <p className="text-sm text-muted-foreground">
-            Be the first to share one when we launch!
+            Be the first to share one!
           </p>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          {categoryPosts.map((post) => (
-            <PostCard key={post.slug} post={post} />
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} />
           ))}
         </div>
       )}

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/layout/search-bar";
 
 export function Header() {
@@ -15,20 +16,12 @@ export function Header() {
           <SearchBar />
         </div>
 
-        <nav className="flex items-center gap-4 text-sm">
-          <Link
-            href="/#posts"
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Explore
-          </Link>
-          <Link
-            href="/#waitlist"
-            className="text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Join Waitlist
-          </Link>
-        </nav>
+        <Link href="/submit">
+          <Button size="sm" className="gap-1.5">
+            <Plus className="h-4 w-4" />
+            <span className="hidden sm:inline">Share</span>
+          </Button>
+        </Link>
       </div>
     </header>
   );
