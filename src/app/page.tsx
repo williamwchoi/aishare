@@ -39,24 +39,26 @@ export default function FeedPage() {
   }, [fetchPosts]);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       {/* Top bar */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold">Explore AI Use Cases</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            Explore AI Use Cases
+          </h1>
+          <p className="text-sm text-slate-500 mt-1.5">
             Practical guides shared by real people
           </p>
         </div>
         <Link href="/submit">
-          <Button className="gap-2">
+          <Button className="gap-2 bg-primary hover:bg-primary/90 text-white font-medium shadow-sm">
             <Plus className="h-4 w-4" />
             Share a Use Case
           </Button>
         </Link>
       </div>
 
-      <div className="flex gap-8">
+      <div className="flex gap-10">
         {/* Sidebar */}
         <aside className="hidden lg:block w-48 shrink-0">
           <CategorySidebar active={domain} onChange={setDomain} />
@@ -69,10 +71,10 @@ export default function FeedPage() {
             <div className="flex gap-2 pb-2">
               <button
                 onClick={() => setDomain(null)}
-                className={`shrink-0 px-3 py-1 rounded-full text-xs border transition-colors ${
+                className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                   domain === null
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:border-primary/50"
+                    ? "bg-primary text-white border-primary"
+                    : "text-slate-500 border-slate-200 hover:border-primary/50"
                 }`}
               >
                 All
@@ -82,10 +84,10 @@ export default function FeedPage() {
                   <button
                     key={d}
                     onClick={() => setDomain(d === domain ? null : d)}
-                    className={`shrink-0 px-3 py-1 rounded-full text-xs border transition-colors capitalize ${
+                    className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors capitalize ${
                       domain === d
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:border-primary/50"
+                        ? "bg-primary text-white border-primary"
+                        : "text-slate-500 border-slate-200 hover:border-primary/50"
                     }`}
                   >
                     {d}
@@ -102,18 +104,22 @@ export default function FeedPage() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-32 rounded-lg border bg-muted/50 animate-pulse"
+                  className="h-32 rounded-xl border border-slate-100 bg-slate-50/50 animate-pulse"
                 />
               ))}
             </div>
           ) : posts.length === 0 ? (
-            <div className="text-center py-16">
-              <p className="text-lg font-medium mb-2">No posts yet</p>
-              <p className="text-sm text-muted-foreground mb-4">
+            <div className="text-center py-20">
+              <p className="text-lg font-semibold text-slate-900 mb-2">
+                No posts yet
+              </p>
+              <p className="text-sm text-slate-500 mb-6">
                 Be the first to share an AI use case!
               </p>
               <Link href="/submit">
-                <Button>Share a Use Case</Button>
+                <Button className="bg-primary hover:bg-primary/90 text-white">
+                  Share a Use Case
+                </Button>
               </Link>
             </div>
           ) : (

@@ -1,21 +1,20 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { MessageCircle } from "lucide-react";
 import { Post } from "@/lib/types";
 import { getCategoryBySlug } from "@/lib/categories";
 import { VoteButton } from "@/components/posts/vote-button";
 
 const difficultyColors: Record<string, string> = {
-  beginner: "bg-green-100 text-green-700",
-  intermediate: "bg-yellow-100 text-yellow-700",
-  advanced: "bg-red-100 text-red-700",
+  beginner: "bg-emerald-50 text-emerald-600 border-emerald-200",
+  intermediate: "bg-amber-50 text-amber-600 border-amber-200",
+  advanced: "bg-red-50 text-red-600 border-red-200",
 };
 
 const formatLabels: Record<string, string> = {
   guide: "📖 Guide",
   video: "🎬 Video",
-  tip: "💡 Quick Tip",
+  tip: "💡 Tip",
 };
 
 function timeAgo(dateStr: string): string {
@@ -39,73 +38,72 @@ export function PostCard({ post }: { post: Post }) {
   const category = getCategoryBySlug(post.domain);
 
   return (
-    <Card className="group hover:shadow-md transition-all duration-200 hover:border-primary/20">
-      <CardContent className="p-5">
-        <div className="flex items-start gap-4">
-          {/* Vote column */}
-          <VoteButton
-            postId={post.id}
-            initialCount={post.upvote_count}
-            initialVoted={post.has_voted ?? false}
-          />
+    <div className="group relative bg-white rounded-xl border border-slate-100 p-5 transition-all duration-200 hover:shadow-[0_4px_20px_rgba(249,112,102,0.08)] hover:border-slate-200">
+      <div className="flex items-start gap-4">
+        {/* Vote column */}
+        <VoteButton
+          postId={post.id}
+          initialCount={post.upvote_count}
+          initialVoted={post.has_voted ?? false}
+        />
 
-          {/* Content */}
-          <Link href={`/posts/${post.id}`} className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-1.5">
-              <span className="text-xs text-muted-foreground">
-                {formatLabels[post.format_type] || "📖 Guide"}
-              </span>
-              {category && (
-                <Badge
-                  variant="outline"
-                  className={`text-xs ${category.color}`}
-                >
-                  {category.icon} {category.name}
-                </Badge>
-              )}
-              <Badge
-                variant="secondary"
-                className={`text-xs ${difficultyColors[post.difficulty]}`}
-              >
-                {post.difficulty}
+        {/* Content */}
+        <Link href={`/posts/${post.id}`} className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+              {formatLabels[post.format_type] || "📖 Guide"}
+            </span>
+            {category && (
+              <Badge className={`text-[11px] px-2 py-0.5 font-medium border ${category.color}`}>
+                {category.icon} {category.name}
               </Badge>
-            </div>
+            )}
+            <Badge
+              variant="outline"
+              className={`text-[11px] px-2 py-0.5 font-medium ${difficultyColors[post.difficulty]}`}
+            >
+              {post.difficulty}
+            </Badge>
+          </div>
 
-            <h3 className="font-semibold text-base leading-snug group-hover:text-primary transition-colors line-clamp-2">
-              {post.title}
-            </h3>
+          <h3 className="font-semibold text-[15px] leading-snug text-slate-900 group-hover:text-primary transition-colors line-clamp-2">
+            {post.title}
+          </h3>
 
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-              {post.summary}
-            </p>
+          <p className="text-sm text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+            {post.summary}
+          </p>
 
-            <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center text-[10px] font-medium">
-                  {post.author_name[0]}
-                </div>
-                {post.author_name}
-              </span>
-              <span>{timeAgo(post.created_at)}</span>
-              <span className="flex items-center gap-1">
-                <MessageCircle className="h-3.5 w-3.5" />
-                {post.comment_count}
-              </span>
-              <div className="flex gap-1">
-                {post.ai_tools.map((tool) => (
-                  <Badge
-                    key={tool}
-                    variant="outline"
-                    className="text-[10px] px-1.5 py-0"
-                  >
-                    {tool}
-                  </Badge>
-                ))}
+          <div className="flex items-center gap-4 mt-3 text-xs text-slate-400">
+            <span className="flex items-center gap-1.5">
+              <div className="w-5 h-5 rounded-full bg-gradient-to-br from-primary/80 to-primary/40 flex items-center justify-center text-[10px] font-bold text-white">
+                {post.author_name[0]}
               </div>
+              <span className="font-medium text-slate-600">{post.author_name}</span>
+            </span>
+            <span>{timeAgo(post.created_at)}</span>
+            <span className="flex items-center gap-1">
+              <MessageCircle className="h-3.5 w-3.5" />
+              {post.comment_count}
+            </span>
+            <div className="flex gap-1 ml-auto">
+              {post.ai_tools.slice(0, 2).map((tool) => (
+                <span
+                  key={tool}
+                  className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-medium"
+                >
+                  {tool}
+                </span>
+              ))}
+              {post.ai_tools.length > 2 && (
+                <span className="text-[10px] text-slate-400">
+                  +{post.ai_tools.length - 2}
+                </span>
+              )}
             </div>
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
+          </div>
+        </Link>
+      </div>
+    </div>
   );
 }

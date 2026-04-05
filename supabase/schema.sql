@@ -1,6 +1,34 @@
 -- AIShare MVP Schema
 -- Run this in Supabase SQL Editor (Dashboard → SQL Editor → New query)
 
+-- Categories table
+CREATE TABLE IF NOT EXISTS categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  icon TEXT NOT NULL DEFAULT '📁',
+  description TEXT NOT NULL DEFAULT '',
+  color TEXT NOT NULL DEFAULT 'bg-slate-500 text-white border-slate-500',
+  sort_order INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Anyone can read categories" ON categories FOR SELECT USING (true);
+CREATE POLICY "Anyone can create categories" ON categories FOR INSERT WITH CHECK (true);
+
+-- Seed default categories
+INSERT INTO categories (name, slug, icon, description, color, sort_order) VALUES
+  ('Writing & Content', 'writing', '✍️', 'Create better emails, articles, social posts, and more', 'bg-blue-500 text-white border-blue-500', 1),
+  ('Business & Marketing', 'business', '📈', 'Grow your business with AI-powered strategies', 'bg-emerald-500 text-white border-emerald-500', 2),
+  ('Education & Learning', 'education', '🎓', 'Learn faster and teach more effectively', 'bg-violet-500 text-white border-violet-500', 3),
+  ('Design & Visual', 'design', '🎨', 'Create stunning visuals and design assets', 'bg-pink-500 text-white border-pink-500', 4),
+  ('Productivity & Automation', 'productivity', '⚡', 'Save time and automate repetitive tasks', 'bg-amber-500 text-white border-amber-500', 5),
+  ('Data & Analysis', 'data', '📊', 'Make sense of numbers and extract insights', 'bg-cyan-500 text-white border-cyan-500', 6),
+  ('Personal & Lifestyle', 'personal', '🏠', 'AI for cooking, fitness, travel, and everyday life', 'bg-orange-500 text-white border-orange-500', 7),
+  ('Research & Knowledge', 'research', '🔍', 'Dig deeper and find answers faster', 'bg-indigo-500 text-white border-indigo-500', 8)
+ON CONFLICT (slug) DO NOTHING;
+
 -- Posts table
 CREATE TABLE posts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

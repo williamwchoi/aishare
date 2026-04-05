@@ -29,7 +29,6 @@ export function VoteButton({
     const newVoted = !voted;
     const newCount = newVoted ? count + 1 : count - 1;
 
-    // Optimistic update
     setVoted(newVoted);
     setCount(newCount);
     setLoading(true);
@@ -46,12 +45,10 @@ export function VoteButton({
         setVoted(data.voted);
         setCount(data.upvote_count);
       } else {
-        // Revert on error
         setVoted(voted);
         setCount(count);
       }
     } catch {
-      // Revert on error
       setVoted(voted);
       setCount(count);
     } finally {
@@ -64,17 +61,20 @@ export function VoteButton({
       onClick={handleVote}
       disabled={loading}
       className={cn(
-        "flex flex-col items-center gap-0.5 min-w-[40px] pt-1 rounded-md px-1 py-1.5 transition-colors",
+        "flex flex-col items-center gap-0.5 min-w-[42px] rounded-lg px-2 py-2 transition-all duration-150",
         voted
           ? "text-primary bg-primary/10"
-          : "text-muted-foreground hover:text-primary hover:bg-primary/5"
+          : "text-slate-400 hover:text-primary hover:bg-primary/5"
       )}
     >
       <ArrowUp
-        className={cn("h-4 w-4 transition-transform", voted && "scale-110")}
+        className={cn(
+          "h-4 w-4 transition-transform duration-150",
+          voted && "scale-110"
+        )}
         fill={voted ? "currentColor" : "none"}
       />
-      <span className="text-sm font-semibold">{count}</span>
+      <span className="text-sm font-bold">{count}</span>
     </button>
   );
 }
